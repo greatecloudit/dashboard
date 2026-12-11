@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+# Business data: kept on the server, never in git.
+data/*.xlsx

@@ -1,0 +1,42 @@
+# MACPL Dashboard: one Streamlit container, separate from the vendor portal
+# stack. It joins the portal's existing Docker network (macpl_app_net, created
+# by macpl-vendor-portal-backend/docker-compose.yml) so it can reach the
+# portal's services (e.g. `postgres:5432`, `backend:8095`) by name if needed.
+#
+# Prereq: the vendor portal stack is running, so macpl_app_net exists.
+#
+# Start it:   docker compose up -d --build
+# Stop it:    docker compose down
+# Open it:    http://<VM-IP>:8501/
+
+services:
+  dashboard:
+    build: .
+    container_name: macpl-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    # SAP_USERNAME / SAP_PASSWORD for my422969 (gitignored, never in the image).
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      DATA_DIR: /app/data
+      CACHE_MINUTES: "15"          # how long SAP data is reused before re-fetching
+      AUTO_RELOAD_MINUTES: "15"    # browser reloads itself (for a TV/wall screen); 0 = off
+      TZ: Asia/Kolkata
+    volumes:
+      # Targets.xlsx (sheets: Sheet1, CustomerCodeMap). Replace the file on the
+      # server to update targets; the dashboard picks it up on the next load.
+      - ./data:/app/data:ro,Z
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+        compress: "true"
+
+networks:
+  default:
+    name: macpl_app_net
+    external: true
