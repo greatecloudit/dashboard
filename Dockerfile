@@ -15,8 +15,10 @@ RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8501
+# STREAMLIT_SERVER_BASE_URL_PATH (e.g. "sales-dashboard") moves the app under
+# that path; the health URL moves with it.
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')" || exit 1
+  CMD python -c "import os, urllib.request; p=os.environ.get('STREAMLIT_SERVER_BASE_URL_PATH','').strip('/'); urllib.request.urlopen('http://localhost:8501/' + (p + '/' if p else '') + '_stcore/health')" || exit 1
 
 CMD ["streamlit", "run", "app.py", \
      "--server.port=8501", "--server.address=0.0.0.0", \

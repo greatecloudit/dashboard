@@ -7,7 +7,8 @@
 #
 # Start it:   docker compose up -d --build
 # Stop it:    docker compose down
-# Open it:    http://<VM-IP>:8501/
+# Open it:    https://vendor.macpl.com/sales-dashboard/
+#             (office only: http://<VM-IP>:8501/sales-dashboard/)
 
 services:
   dashboard:
@@ -25,6 +26,10 @@ services:
       CACHE_MINUTES: "15"          # how long SAP data is reused before re-fetching
       AUTO_RELOAD_MINUTES: "15"    # browser reloads itself (for a TV/wall screen); 0 = off
       TZ: Asia/Kolkata
+      # Served at https://vendor.macpl.com/sales-dashboard/ through the vendor
+      # portal's nginx (macpl-vendor-portal-fronted/nginx.conf). Inside the
+      # office it is also at http://<VM-IP>:8501/sales-dashboard/.
+      STREAMLIT_SERVER_BASE_URL_PATH: sales-dashboard
     volumes:
       # Targets.xlsx (sheets: Sheet1, CustomerCodeMap). Replace the file on the
       # server to update targets; the dashboard picks it up on the next load.
