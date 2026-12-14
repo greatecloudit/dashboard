@@ -39,14 +39,24 @@ def load_sales() -> tuple[pd.DataFrame, datetime]:
     return df, datetime.now(IST)
 
 
+def _codes(s: pd.Series) -> pd.Series:
+    return s.astype("string").str.strip().str.replace(r"\.0$", "", regex=True)
+
+
 @st.cache_data(show_spinner=False)
-def load_targets(path: str, mtime: float) -> pd.DataFrame:
-    t = pd.read_excel(path, sheet_name="Sheet1", dtype={"Customer Code": str, "Material Code": str})
+def load_targets(path: str, mtime: float) -> tuple[pd.DataFrame, dict[str, str]]:
+    """Sheet1 (targets) and CustomerCodeMap (raw code -> primary code)."""
+    sheets = pd.read_excel(path, sheet_name=None, dtype=str)
+    t = sheets["Sheet1"]
     for c in ("Customer Code", "Material Code"):
-        t[c] = t[c].astype("string").str.strip().str.replace(r"\.0$", "", regex=True)
+        t[c] = _codes(t[c])
     t["Total Schedule"] = pd.to_numeric(t["Total Schedule"], errors="coerce")
-    t["Amount"] = pd.to_numeric(t.get("Amount"), errors="coerce")
-    return t
+    code_map: dict[str, str] = {}
+    m = sheets.get("CustomerCodeMap")
+    if m is not None and {"Raw Code", "Primary Code"} <= set(m.columns):
+        m = m.dropna(subset=["Raw Code", "Primary Code"])
+        code_map = dict(zip(_codes(m["Raw Code"]), _codes(m["Primary Code"])))
+    return t, code_map
 
 
 # ----------------------------------------------------------------- style
@@ -82,10 +92,10 @@ except Exception as exc:  # noqa: BLE001 - show any SAP problem on the page
     st.error(f"Could not load sales data from SAP: {exc}")
     st.stop()
 
-targets = None
+targets, code_map = None, {}
 if TARGETS_FILE.exists():
     try:
-        targets = load_targets(str(TARGETS_FILE), TARGETS_FILE.stat().st_mtime)
+        targets, code_map = load_targets(str(TARGETS_FILE), TARGETS_FILE.stat().st_mtime)
     except Exception as exc:  # noqa: BLE001
         st.warning(f"Targets.xlsx could not be read, target columns are blank: {exc}")
 else:
@@ -124,7 +134,7 @@ with left:
       </div>""", unsafe_allow_html=True)
 
 # ----------------------------------------------------------------- table
-rows, total = metrics.customer_table(view, targets, today)
+rows, total = metrics.customer_table(view, targets, today, code_map)
 COLS = ["Qty Today", "Sales Today", "Target Qty (Daily)", "Qty Yesterday", "Sales Yesterday",
         "Total Rej (Qty)", "Monthly Schedule", "Target Qty (Month To Date)",
         "Qty Sold This Month", "Sales This Month"]
