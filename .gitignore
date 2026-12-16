@@ -4,3 +4,6 @@ __pycache__/
 .env
 # Business data: kept on the server, never in git.
 data/*.xlsx
+
+# Copy of the portal's public key (server-specific; see docker-compose.yml)
+keys/

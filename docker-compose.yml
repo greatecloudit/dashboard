@@ -1,22 +1,22 @@
 # MACPL Dashboard: one Streamlit container, separate from the vendor portal
 # stack. It joins the portal's existing Docker network (macpl_app_net, created
-# by macpl-vendor-portal-backend/docker-compose.yml) so it can reach the
-# portal's services (e.g. `postgres:5432`, `backend:8095`) by name if needed.
+# by macpl-vendor-portal-backend/docker-compose.yml): the portal's nginx
+# reaches it as macpl-dashboard:8501, and it checks logins with the portal
+# backend at backend:8095.
 #
 # Prereq: the vendor portal stack is running, so macpl_app_net exists.
 #
 # Start it:   docker compose up -d --build
 # Stop it:    docker compose down
-# Open it:    https://vendor.macpl.com/sales-dashboard/
-#             (office only: http://<VM-IP>:8501/sales-dashboard/)
+# Open it:    https://vendor.macpl.com/reports/sales-dashboard  (portal login,
+#             permission reports.sales). There is deliberately NO published
+#             port: the only way in is through the portal's nginx.
 
 services:
   dashboard:
     build: .
     container_name: macpl-dashboard
     restart: unless-stopped
-    ports:
-      - "8501:8501"
     # SAP_USERNAME / SAP_PASSWORD for my422969 (gitignored, never in the image).
     env_file:
       - path: ./.env
@@ -27,13 +27,20 @@ services:
       AUTO_RELOAD_MINUTES: "15"    # browser reloads itself (for a TV/wall screen); 0 = off
       TZ: Asia/Kolkata
       # Served at https://vendor.macpl.com/sales-dashboard/ through the vendor
-      # portal's nginx (macpl-vendor-portal-fronted/nginx.conf). Inside the
-      # office it is also at http://<VM-IP>:8501/sales-dashboard/.
+      # portal's nginx (macpl-vendor-portal-fronted/nginx.conf).
       STREAMLIT_SERVER_BASE_URL_PATH: sales-dashboard
+      # Login check (auth.py): token signature with the portal's public key,
+      # then a live check with the portal backend.
+      PORTAL_PUBLIC_KEY_FILE: /app/keys/employee_public.pem
+      PORTAL_VERIFY_URL: http://backend:8095/api/v1/sales-dashboard/verify
     volumes:
       # Targets.xlsx (sheets: Sheet1, CustomerCodeMap). Replace the file on the
       # server to update targets; the dashboard picks it up on the next load.
       - ./data:/app/data:ro,Z
+      # A COPY of the portal's employee PUBLIC key (never the private key):
+      #   cp <portal backend>/keys/employee_public.pem keys/
+      # Copy it again after rotating the portal's keys (rotate-keys.sh).
+      - ./keys:/app/keys:ro,Z
     logging:
       driver: json-file
       options:

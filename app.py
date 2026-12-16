@@ -14,6 +14,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+import auth
 import metrics
 import sap
 
@@ -78,6 +79,9 @@ st.markdown(f"""
              color: #222; text-align: center; font-weight: 800; font-size: 24px; padding: 6px; }}
 </style>
 """, unsafe_allow_html=True)
+
+# Portal login, checked on every run before any data is loaded or shown.
+user = auth.require_login()
 
 if AUTO_RELOAD_MINUTES > 0:
     # Wall-screen mode: reload the page so it picks up fresh data.
@@ -196,6 +200,7 @@ components.html(f"""
 
 st.markdown(f'<div class="footer">Last Refreshed - {fetched_at:%d-%b-%Y %I:%M %p}</div>',
             unsafe_allow_html=True)
+st.caption(f"Signed in as {html.escape(user.full_name)} ({html.escape(user.employee_code)})")
 
 if st.button("Refresh now"):
     load_sales.clear()
