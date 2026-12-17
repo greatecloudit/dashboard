@@ -7,3 +7,5 @@ data/*.xlsx
 
 # Copy of the portal's public key (server-specific; see docker-compose.yml)
 keys/
+data/history/
+data/targets_meta.json

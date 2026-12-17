@@ -34,9 +34,11 @@ services:
       PORTAL_PUBLIC_KEY_FILE: /app/keys/employee_public.pem
       PORTAL_VERIFY_URL: http://backend:8095/api/v1/sales-dashboard/verify
     volumes:
-      # Targets.xlsx (sheets: Sheet1, CustomerCodeMap). Replace the file on the
-      # server to update targets; the dashboard picks it up on the next load.
-      - ./data:/app/data:ro,Z
+      # Targets.xlsx (sheets: Sheet1, CustomerCodeMap). Writable, so the
+      # "Update targets" box on the dashboard can replace it; the previous
+      # file is kept in data/history/. Dropping a new file in here by hand
+      # still works - it is picked up on the next load.
+      - ./data:/app/data:Z
       # A COPY of the portal's employee PUBLIC key (never the private key):
       #   cp <portal backend>/keys/employee_public.pem keys/
       # Copy it again after rotating the portal's keys (rotate-keys.sh).
