@@ -46,7 +46,7 @@ enough to make other users wait.
 | What | Where | Notes |
 |---|---|---|
 | Sales | SAP `YY1_SALESREGISTER_CDS` on `my422969` ([lib/sap.py](lib/sap.py)) | Last 45 days, sales org 1100, billing types F2/S1 (sales), G2/CBRE (rejections). Cached 15 min, shared by every page. |
-| Targets | `data/Targets.xlsx` (sheets `Sheet1`, `CustomerCodeMap`) | Same file as the Power BI SharePoint `Sales Target/Targets.xlsx`. Upload a new one from **Update targets** on the dashboard; the previous file is kept in `data/history/`. Dropping a file in `data/` by hand still works. |
+| Targets | `data/Targets.xlsx` (sheets `Sheet1`, `CustomerCodeMap`) | Same file as the Power BI SharePoint `Sales Target/Targets.xlsx`. Uploaded from the **portal** (Reports > Sales Dashboard > Targets file, needs `reports.sales.targets`), which writes this folder; the dashboard only reads it and picks up a new file on the next load. The previous file is kept in `data/history/`. |
 
 The calculations in [dashboards/sales/metrics.py](dashboards/sales/metrics.py)
 are a port of the Power BI measures (see the docstring there).

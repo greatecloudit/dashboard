@@ -72,33 +72,6 @@ with left:
             ("Total Sales", metrics.inr_short(c.month) or "₹ 0"),
         ]), unsafe_allow_html=True)
 
-# --------------------------------------------------------- update targets
-with st.expander("Update targets (Targets.xlsx)"):
-    updated = data.targets_updated()
-    st.caption(
-        f"Targets last uploaded here: {updated}." if updated
-        else "Targets have never been uploaded here - the file was placed on the server by hand.")
-    st.caption("Sheet1 must have Customer Code, Material Code and Total Schedule. "
-               "The file in use is kept in data/history/ before it is replaced.")
-    upload = st.file_uploader("New Targets.xlsx", type=["xlsx"], key="targets_upload",
-                              label_visibility="collapsed")
-    if upload is not None:
-        raw = upload.getvalue()
-        try:
-            n_rows = data.validate_targets(raw)
-        except data.TargetsRejected as exc:
-            st.error(f"Not applied. {exc}")
-        else:
-            st.success(f"Checked: {n_rows} target rows.")
-            if st.button(f"Replace targets with {upload.name}", type="primary"):
-                try:
-                    data.save_targets(raw, user.full_name or user.employee_code)
-                except OSError as exc:
-                    st.error(f"Could not save the file: {exc}")
-                else:
-                    st.success("Targets updated.")
-                    st.rerun()
-
 # ----------------------------------------------------------------- table
 rows, total = metrics.customer_table(view, targets, today, code_map)
 COLS = ["Qty Today", "Sales Today", "Target Qty (Daily)", "Qty Yesterday", "Sales Yesterday",
