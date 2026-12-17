@@ -20,6 +20,6 @@ EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import os, urllib.request; p=os.environ.get('STREAMLIT_SERVER_BASE_URL_PATH','').strip('/'); urllib.request.urlopen('http://localhost:8501/' + (p + '/' if p else '') + '_stcore/health')" || exit 1
 
-CMD ["streamlit", "run", "app.py", \
+CMD ["streamlit", "run", "main.py", \
      "--server.port=8501", "--server.address=0.0.0.0", \
      "--server.headless=true", "--browser.gatherUsageStats=false"]
