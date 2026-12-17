@@ -38,7 +38,10 @@ services:
       # writes this folder (Reports > Sales Dashboard > Targets file) and the
       # dashboard only reads it, picking up a new file on the next load - the
       # targets cache is keyed on the file's modification time.
-      - ./data:/app/data:ro,Z
+      # Lowercase 'z', NOT 'Z': the portal's backend mounts this same folder
+      # to write it. 'Z' is a PRIVATE SELinux label belonging to one
+      # container, so the two would lock each other out; 'z' is shared.
+      - ./data:/app/data:ro,z
       # A COPY of the portal's employee PUBLIC key (never the private key):
       #   cp <portal backend>/keys/employee_public.pem keys/
       # Copy it again after rotating the portal's keys (rotate-keys.sh).
