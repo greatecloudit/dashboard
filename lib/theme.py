@@ -15,7 +15,10 @@ ORANGE = "#e8862a"
 _CSS = f"""
 <style>
   #MainMenu, header[data-testid="stHeader"], footer, .stDeployButton {{ display: none !important; }}
-  section[data-testid="stSidebarNav"] {{ display: none !important; }}
+  [data-testid="stSidebarNav"], [data-testid="stSidebarNavItems"],
+  [data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"],
+  [data-testid="collapsedControl"] {{ display: none !important; }}
+  section[data-testid="stSidebar"] {{ display: none !important; }}
   .stApp {{ background: #eef0f4; }}
   .block-container {{ padding-top: 1rem; padding-bottom: 0.5rem; max-width: 100%; }}
   .banner {{ background: {NAVY}; color: #fff; font-weight: 800; font-size: 30px;
